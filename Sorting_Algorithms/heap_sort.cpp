@@ -182,3 +182,19 @@ void heap_sort(int arr[], int n)
         heapify(arr, i, 0); // pass i as n as array size to be heapified will decrease after moving front element and last element
     }
 }
+
+
+
+/*
+Ascending (Max Heap)	        Descending (Min Heap)
+int largest = i;	        int smallest = i;
+arr[left] > arr[largest]	arr[left] < arr[smallest]
+arr[right] > arr[largest]	arr[right] < arr[smallest]
+if(largest != i)	        if(smallest != i)
+heapify(arr, n, largest);	heapify(arr, n, smallest);
+
+All other lines remain exactly the same, including the entire heap_sort() function.
+
+Remember: Just change largest to smallest and > to < in heapify().
+
+*/
