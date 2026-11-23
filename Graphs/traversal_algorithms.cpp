@@ -23,195 +23,16 @@ It is similar to level order traversal of a tree.
 
 */
 
-
-#include <iostream>
-using namespace std;
-
-#define MAX 20
-
-/* QUEUE IMPLEMENTATION */
-
-typedef struct
+void BFS_List(NODE *adj[], int visited[], int start)
 {
-    int arr[MAX];
-    int front;
-    int rear;
-} Q;
-
-void init(Q *q)
-{
-    q->front = 0;
-    q->rear = 0;
-}
-
-int isempty(Q q)
-{
-    return q.front == q.rear;
-}
-
-int isfull(Q q)
-{
-    return q.rear == MAX;
-}
-
-void insert(Q *q, int data)
-{
-    if(isfull(*q))
-    {
-        cout << "Queue is Full" << endl;
-        return;
-    }
-
-    q->arr[q->rear] = data;
-    q->rear++;
-}
-
-void pop(Q *q, int *val)
-{
-    if(isempty(*q))
-    {
-        cout << "Queue is Empty" << endl;
-        return;
-    }
-
-    *val = q->arr[q->front];
-    q->front++;
-}
-
-void peek(Q q, int *val)
-{
-    if(isempty(q))
-    {
-        cout << "Queue is Empty" << endl;
-        return;
-    }
-
-    *val = q.arr[q.front];
-}
-
-/* GRAPH NODE */
-
-typedef struct node
-{
-    int vertex;
-    struct node *next;
-} NODE;
-
-NODE *makeNode(int vertex)
-{
-    NODE *newNode = new NODE;
-
-    newNode->vertex = vertex;
-    newNode->next = NULL;
-
-    return newNode;
-}
-
-int main()
-{
-    NODE *adj[MAX];
-    NODE *newNode;
-    NODE *temp;
-
-    int visited[MAX];
-    int n, e;
-    int i, u, v;
-    int start, val;
-
     Q q;
-
-    /* GET GRAPH DETAILS */
-
-    cout << "Enter number of vertices: ";
-    cin >> n;
-
-    if(n < 1 || n > MAX)
-    {
-        cout << "Invalid number of vertices" << endl;
-        return 0;
-    }
-
-    cout << "Enter number of edges: ";
-    cin >> e;
-
-    if(e < 0 || e > n * (n - 1) / 2)
-    {
-        cout << "Invalid number of edges" << endl;
-        return 0;
-    }
-
-    /* INITIALIZE */
-
-    for(i = 0; i <= n; i++)
-    {
-        adj[i] = NULL;
-        visited[i] = 0;
-    }
-
-    /* CREATE UNDIRECTED GRAPH */
-
-    for(i = 1; i <= e; i++)
-    {
-        cout << "Enter edge " << i << ": ";
-        cin >> u >> v;
-
-        if(u < 0 || u > n || v < 0 || v > n || u == v)
-        {
-            cout << "Invalid edge" << endl;
-            return 0;
-        }
-
-        /* u -> v */
-
-        newNode = makeNode(v);
-        newNode->next = adj[u];
-        adj[u] = newNode;
-
-        /* v -> u */
-
-        newNode = makeNode(u);
-        newNode->next = adj[v];
-        adj[v] = newNode;
-    }
-
-    /* DISPLAY ADJACENCY LIST */
-
-    cout << "\nAdjacency List:\n";
-
-    for(i = 0; i < n; i++)
-    {
-        cout << "V" << i << " -> ";
-
-        temp = adj[i];
-
-        while(temp != NULL)
-        {
-            cout << "V" << temp->vertex << " -> ";
-            temp = temp->next;
-        }
-
-        cout << "NULL" << endl;
-    }
-
-    /* GET STARTING VERTEX */
-
-    cout << "\nEnter starting vertex: ";
-    cin >> start;
-
-    if(start < 0 || start >= n)
-    {
-        cout << "Invalid starting vertex" << endl;
-        return 0;
-    }
-
-    /* BFS TRAVERSAL */
+    NODE *temp;
+    int val;
 
     init(&q);
 
     insert(&q, start);
     visited[start] = 1;
-
-    cout << "\nBFS Traversal: ";
 
     while(!isempty(q))
     {
@@ -232,27 +53,49 @@ int main()
             temp = temp->next;
         }
     }
-
-    cout << endl;
-
-    /* FREE GRAPH MEMORY */
-
-    for(i = 0; i < n; i++)
-    {
-        temp = adj[i];
-
-        while(temp != NULL)
-        {
-            NODE *del = temp;
-            temp = temp->next;
-            delete del;
-        }
-    }
-
-    return 0;
 }
 
+// Function call in main : 
+int visited[MAX] = {0};
 
+cout << "BFS: ";
+BFS_List(adj, visited, start);
+
+
+
+void BFS_Matrix(int adj[][MAX], int visited[], int n, int start)
+{
+    Q q;
+    int val, i;
+
+    init(&q);
+
+    insert(&q, start);
+    visited[start] = 1;
+
+    while(!isempty(q))
+    {
+        pop(&q, &val);
+
+        cout << "V" << val << " ";
+
+        for(i = 0; i < n; i++)
+        {
+            if(adj[val][i] == 1 && visited[i] == 0)
+            {
+                visited[i] = 1;
+                insert(&q, i);
+            }
+        }
+    }
+}
+
+// Function call in main : 
+
+int visited[MAX] = {0};
+
+cout << "BFS: ";
+BFS_Matrix(adj, visited, n, start);
 
 /*
 2.Depth First Search (DFS):
@@ -274,33 +117,8 @@ DFS → go deep, then come back
 6. When no unvisited neighbour exists, return back
 
 */
-#include <iostream>
-using namespace std;
 
-#define MAX 20
-
-
-typedef struct node
-{
-    int vertex;
-    struct node *next;
-} NODE;
-
-
-NODE *makeNode(int vertex)
-{
-    NODE *newNode;
-
-    newNode = new NODE;
-
-    newNode->vertex = vertex;
-    newNode->next = NULL;
-
-    return newNode;
-}
-
-
-void DFS(NODE *adj[], int visited[], int vertex)
+void DFS_List(NODE *adj[], int visited[], int vertex)
 {
     NODE *temp;
 
@@ -314,102 +132,51 @@ void DFS(NODE *adj[], int visited[], int vertex)
     {
         if(visited[temp->vertex] == 0)
         {
-            DFS(adj, visited, temp->vertex); // it immediately goes into that neighbour's adjacency list.
+            DFS_List(adj, visited, temp->vertex);
         }
 
         temp = temp->next;
     }
 }
 
-
-int main()
+// Function call in main : 
+for(i = 0; i < n; i++)
 {
-    NODE *adj[MAX];
-    NODE *newNode;
-    NODE *temp;
-
-    int visited[MAX];
-
-    int n, e;
-    int i;
-    int u, v;
-    int start;
-
-
-    cout << "Enter number of vertices: ";
-    cin >> n;
-
-    cout << "Enter number of edges: ";
-    cin >> e;
-
-
-    /* Initialize */
-
-    for(i = 0; i < n; i++)
-    {
-        adj[i] = NULL;
-        visited[i] = 0;
-    }
-
-
-    /* Create graph */
-
-    for(i = 1; i <= e; i++)
-    {
-        cout << "Enter edge " << i << ": ";
-        cin >> u >> v;
-
-
-        /* u -> v */
-
-        newNode = makeNode(v);
-        newNode->next = adj[u];
-        adj[u] = newNode;
-
-
-        /* v -> u */
-
-        newNode = makeNode(u);
-        newNode->next = adj[v];
-        adj[v] = newNode;
-    }
-
-
-    /* Display adjacency list */
-
-    cout << "\nAdjacency List:\n";
-
-    for(i = 0; i < n; i++)
-    {
-        cout << "V" << i << " -> ";
-
-        temp = adj[i];
-
-        while(temp != NULL)
-        {
-            cout << "V" << temp->vertex << " -> ";
-            temp = temp->next;
-        }
-
-        cout << "NULL" << endl;
-    }
-
-
-    /* Starting vertex */
-
-    cout << "\nEnter starting vertex: ";
-    cin >> start;
-
-
-    /* DFS */
-
-    cout << "\nDFS Traversal: ";
-
-    DFS(adj, visited, start);
-
-
-    return 0;
+    visited[i] = 0;
 }
+
+cout << "\nDFS: ";
+DFS_List(adj, visited, start);
+
+
+
+#void DFS_Matrix(int adj[][MAX], int visited[], int n, int vertex)
+{
+    int i;
+
+    visited[vertex] = 1;
+
+    cout << "V" << vertex << " ";
+
+    for(i = 0; i < n; i++)
+    {
+        if(adj[vertex][i] == 1 && visited[i] == 0)
+        {
+            DFS_Matrix(adj, visited, n, i);
+        }
+    }
+}
+
+// Function call in main : 
+
+for(i = 0; i < n; i++)
+{
+    visited[i] = 0;
+}
+
+cout << "\nDFS: ";
+DFS_Matrix(adj, visited, n, start);
+
 
 /*
 
@@ -425,4 +192,59 @@ int main()
 BFS Traversal: V0 V2 V1 V5 V4 V3 V6
 DFS Traversal: V0 V2 V5 V1 V4 V6 V3
 
+
+1. Breadth First Search (BFS)
+BFS using Adjacency List
+1. Initialize all vertices as unvisited.
+2. Insert the starting vertex into the queue.
+3. Mark the starting vertex as visited.
+4. Repeat while the queue is not empty:
+   - Remove a vertex from the queue.
+   - Visit (print) the removed vertex.
+   - Traverse its adjacency linked list.
+   - For every unvisited adjacent vertex:
+     - Mark it as visited.
+     - Insert it into the queue.
+5. Stop when the queue becomes empty.
+
+
+BFS using Adjacency Matrix
+1. Initialize all vertices as unvisited.
+2. Insert the starting vertex into the queue.
+3. Mark the starting vertex as visited.
+4. Repeat while the queue is not empty:
+   - Remove a vertex from the queue.
+   - Visit (print) the removed vertex.
+   - Check every column in the current vertex's row of the adjacency matrix.
+   - If adj[vertex][i] == 1 and vertex i is unvisited:
+     - Mark vertex i as visited.
+     - Insert vertex i into the queue.
+5. Stop when the queue becomes empty.
+
+
+
+
+DFS using Adjacency List (Recursive)
+1. Start from the given vertex.
+2. Mark the current vertex as visited.
+3. Visit (print) the current vertex.
+4. Traverse its adjacency linked list.
+5. For every unvisited adjacent vertex:
+   - Recursively call DFS for that vertex.
+6. If no unvisited adjacent vertex exists, backtrack.
+7. Continue until all reachable vertices are visited.
+
+
+DFS using Adjacency Matrix (Recursive)
+1. Start from the given vertex.
+2. Mark the current vertex as visited.
+3. Visit (print) the current vertex.
+4. Check every column in the current vertex's row of the adjacency matrix.
+5. If adj[vertex][i] == 1 and vertex i is unvisited:
+   - Recursively call DFS for vertex i.
+6. If no unvisited adjacent vertex exists, backtrack.
+7. Continue until all reachable vertices are visited.
+
+
 */
+
