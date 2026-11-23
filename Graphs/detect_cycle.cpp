@@ -49,6 +49,29 @@ neighbor != parent
         ↓
       CYCLE
 
+      Algorithm – DFS
+Input: Adjacency matrix adj[][], number of vertices n.
+
+
+
+
+Algorithm: DFS(adj, visited, vertex, parent)
+1. Mark visited[vertex] = 1.
+2. For every vertex i from 0 to n-1:
+   - If adj[vertex][i] == 1, an edge exists.
+   - If visited[i] == 0:
+     - Call DFS(adj, visited, i, vertex).
+     - If it returns 1, return 1.
+   - Else if i != parent:
+     - A cycle is found. Return 1.
+3. Return 0 if no cycle is found.
+Algorithm: hasCycle(adj, visited, n)
+1. For every vertex i from 0 to n-1:
+   - If visited[i] == 0:
+     - Call DFS(adj, visited, i, -1).
+     - If it returns 1, return 1.
+2. Return 0 if no cycle is found.
+
 */
 
 #include <stdio.h>
@@ -192,6 +215,110 @@ int main()
     return 0;
 }
 
+
+#include <stdio.h>
+
+#define MAX 20
+
+void init(int adj[][MAX], int n)
+{
+    int i, j;
+
+    for(i = 0; i < n; i++)
+    {
+        for(j = 0; j < n; j++)
+        {
+            adj[i][j] = 0;
+        }
+    }
+}
+
+void insertEdge(int adj[][MAX], int u, int v)
+{
+    adj[u][v] = 1;
+    adj[v][u] = 1;
+}
+
+void createGraph(int adj[][MAX], int e)
+{
+    int i, u, v;
+
+    for(i = 0; i < e; i++)
+    {
+        printf("Enter edge %d: ", i + 1);
+        scanf("%d %d", &u, &v);
+
+        insertEdge(adj, u, v);
+    }
+}
+
+int DFS(int adj[][MAX], int visited[], int n,
+        int vertex, int parent)
+{
+    int i;
+
+    visited[vertex] = 1;
+
+    for(i = 0; i < n; i++)
+    {
+        if(adj[vertex][i] == 1)
+        {
+            if(visited[i] == 0)
+            {
+                if(DFS(adj, visited, n, i, vertex))
+                    return 1;
+            }
+            else if(i != parent)
+            {
+                return 1;
+            }
+        }
+    }
+
+    return 0;
+}
+
+int hasCycle(int adj[][MAX], int visited[], int n)
+{
+    int i;
+
+    for(i = 0; i < n; i++)
+    {
+        if(visited[i] == 0)
+        {
+            if(DFS(adj, visited, n, i, -1))
+                return 1;
+        }
+    }
+
+    return 0;
+}
+
+int main()
+{
+    int adj[MAX][MAX];
+    int visited[MAX] = {0};
+    int n, e;
+
+    printf("Enter number of vertices: ");
+    scanf("%d", &n);
+
+    init(adj, n);
+
+    printf("Enter number of edges: ");
+    scanf("%d", &e);
+
+    createGraph(adj, e);
+
+    if(hasCycle(adj, visited, n))
+        printf("Cycle exists\n");
+    else
+        printf("Cycle does not exist\n");
+
+    return 0;
+}
+
+
 /*
 Detect cycle in Directed Graph :
 
@@ -223,6 +350,33 @@ there is no automatic reverse edge.
 So we don't need the same parent logic.
 Instead, we need to know:
 Is this vertex already present in my current DFS path?
+
+
+
+2. Detect cycle in a directed graph
+Algorithm – DFS
+Input: Adjacency matrix adj[][], arrays visited[] and pathVisited[], number of vertices n.
+
+Algorithm: DFS(adj, visited, pathVisited, vertex)
+1. Mark visited[vertex] = 1.
+2. Mark pathVisited[vertex] = 1.
+3. For every vertex i from 0 to n-1:
+   - If adj[vertex][i] == 1, an edge exists.
+   - If visited[i] == 0:
+     - Call DFS(adj, visited, pathVisited, i).
+     - If it returns 1, return 1.
+   - Else if pathVisited[i] == 1:
+     - A cycle is found. Return 1.
+4. Mark pathVisited[vertex] = 0.
+5. Return 0.
+Algorithm: Main cycle detection
+1. Initialize visited[] and pathVisited[] to 0.
+2. For every vertex i from 0 to n-1:
+   - If visited[i] == 0:
+     - Call DFS(adj, visited, pathVisited, i).
+     - If it returns 1, set cycle = 1 and stop.
+3. If cycle == 1, print cycle exists.
+4. Otherwise, print no cycle.
 
 */
 #include <stdio.h>
@@ -317,6 +471,120 @@ int main()
         if(visited[i] == 0)
         {
             if(hasCycle(adj, visited, pathVisited, i))
+            {
+                cycle = 1;
+                break;
+            }
+        }
+    }
+
+    if(cycle == 1)
+        printf("Cycle exists\n");
+    else
+        printf("No cycle\n");
+
+    return 0;
+}
+
+
+
+#include <stdio.h>
+
+#define MAX 20
+
+void init(int adj[][MAX], int n)
+{
+    int i, j;
+
+    for(i = 0; i < n; i++)
+    {
+        for(j = 0; j < n; j++)
+        {
+            adj[i][j] = 0;
+        }
+    }
+}
+
+void insertEdge(int adj[][MAX], int u, int v)
+{
+    adj[u][v] = 1;
+}
+
+void createGraph(int adj[][MAX], int e)
+{
+    int i, u, v;
+
+    for(i = 0; i < e; i++)
+    {
+        printf("Enter edge %d: ", i + 1);
+        scanf("%d %d", &u, &v);
+
+        insertEdge(adj, u, v);
+    }
+}
+
+int DFS(int adj[][MAX], int visited[],
+        int pathVisited[], int n, int vertex)
+{
+    int i;
+
+    visited[vertex] = 1;
+    pathVisited[vertex] = 1;
+
+    for(i = 0; i < n; i++)
+    {
+        if(adj[vertex][i] == 1)
+        {
+            if(visited[i] == 0)
+            {
+                if(DFS(adj, visited, pathVisited, n, i))
+                    return 1;
+            }
+            else if(pathVisited[i] == 1)
+            {
+                return 1;
+            }
+        }
+    }
+
+    pathVisited[vertex] = 0;
+
+    return 0;
+}
+
+int main()
+{
+    int adj[MAX][MAX];
+
+    int visited[MAX] = {0};
+    int pathVisited[MAX] = {0};
+
+    int n, e;
+    int i, u, v;
+    int cycle = 0;
+
+    printf("Enter number of vertices: ");
+    scanf("%d", &n);
+
+    init(adj, n);
+
+    printf("Enter number of edges: ");
+    scanf("%d", &e);
+
+    printf("Enter edges (source destination):\n");
+
+    for(i = 0; i < e; i++)
+    {
+        scanf("%d %d", &u, &v);
+
+        insertEdge(adj, u, v);
+    }
+
+    for(i = 0; i < n; i++)
+    {
+        if(visited[i] == 0)
+        {
+            if(DFS(adj, visited, pathVisited, n, i))
             {
                 cycle = 1;
                 break;
