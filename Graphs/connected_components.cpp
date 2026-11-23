@@ -1,3 +1,50 @@
+int connectedComponents(NODE *adj[], int visited[], int n)
+{
+    int i;
+    int count = 0;
+
+    for(i = 0; i < n; i++)
+    {
+        if(visited[i] == 0)
+        {
+            count++;
+
+            printf("Component %d: ", count);
+
+            DFS(adj, visited, i);
+
+            printf("\n");
+        }
+    }
+
+    return count;
+}
+
+int connectedComponents(int adj[][MAX], int visited[], int n)
+{
+    int i;
+    int count = 0;
+
+    for(i = 0; i < n; i++)
+    {
+        if(visited[i] == 0)
+        {
+            count++;
+
+            printf("Component %d: ", count);
+
+            DFS(adj, visited, n, i);
+
+            printf("\n");
+        }
+    }
+
+    return count;
+}
+
+
+
+
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -103,6 +150,103 @@ int connectedComponents(NODE *adj[], int visited[], int n)
 int main()
 {
     NODE *adj[MAX];
+    int visited[MAX] = {0};
+    int n, e, count;
+
+    printf("Enter number of vertices: ");
+    scanf("%d", &n);
+
+    init(adj, n);
+
+    printf("Enter number of edges: ");
+    scanf("%d", &e);
+
+    createGraph(adj, n, e);
+
+    count = connectedComponents(adj, visited, n);
+
+    printf("Number of connected components = %d\n", count);
+
+    return 0;
+}
+
+#include <stdio.h>
+
+#define MAX 20
+
+void init(int adj[][MAX], int n)
+{
+    int i, j;
+
+    for(i = 0; i < n; i++)
+    {
+        for(j = 0; j < n; j++)
+        {
+            adj[i][j] = 0;
+        }
+    }
+}
+
+void insertEdge(int adj[][MAX], int u, int v)
+{
+    adj[u][v] = 1;
+    adj[v][u] = 1;
+}
+
+void createGraph(int adj[][MAX], int n, int e)
+{
+    int i, u, v;
+
+    for(i = 0; i < e; i++)
+    {
+        printf("Enter edge %d: ", i + 1);
+        scanf("%d %d", &u, &v);
+
+        insertEdge(adj, u, v);
+    }
+}
+
+void DFS(int adj[][MAX], int visited[], int n, int v)
+{
+    int i;
+
+    printf("%d ", v);
+    visited[v] = 1;
+
+    for(i = 0; i < n; i++)
+    {
+        if(adj[v][i] == 1 && visited[i] == 0)
+        {
+            DFS(adj, visited, n, i);
+        }
+    }
+}
+
+int connectedComponents(int adj[][MAX], int visited[], int n)
+{
+    int i;
+    int count = 0;
+
+    for(i = 0; i < n; i++)
+    {
+        if(visited[i] == 0)
+        {
+            count++;
+
+            printf("Component %d: ", count);
+
+            DFS(adj, visited, n, i);
+
+            printf("\n");
+        }
+    }
+
+    return count;
+}
+
+int main()
+{
+    int adj[MAX][MAX];
     int visited[MAX] = {0};
     int n, e, count;
 
