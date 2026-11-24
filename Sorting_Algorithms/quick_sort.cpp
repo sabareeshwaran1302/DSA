@@ -79,5 +79,78 @@ void quick_sort(int arr[], int low, int high)
     }
 }
 
+
+
+
+
+
+//2. Modification – Last element as pivot
+//When choosing the last element as pivot, change these lines:
+
+// First element pivot ::
+int pivot = arr[low];
+int start = low;
+int end = high;
+
+//Last element pivot:
+int pivot = arr[high];
+int start = low;
+int end = high - 1;
+
+
+Why high - 1?
+Because the last element itself is the pivot. We should not include it in the scanning process
+    
+3. Complete partition function – Last element as pivot
+
+
+int partition(int arr[], int low, int high)
+{
+    int pivot = arr[high];
+    int start = low;
+    int end = high - 1;
+
+    while(start <= end)
+    {
+        while(start <= end && arr[start] <= pivot)
+            start++;
+
+        while(start <= end && arr[end] > pivot)
+            end--;
+
+        if(start < end)
+        {
+            int temp = arr[start];
+            arr[start] = arr[end];
+            arr[end] = temp;
+        }
+    }
+
+    int temp = arr[start];
+    arr[start] = arr[high];
+    arr[high] = temp;
+
+    return start;
+}
+
+/*
+
+4. Understand the changes
+First element as pivot	            Last element as pivot
+pivot = arr[low]	                pivot = arr[high]
+start = low	                        start = low
+end = high	                        end = high-1
+Final swap: arr[low] with arr[end]	Final swap: arr[start] with arr[high]
+Return end	                        Return start
+
+Remember the scanning conditions:
+while(start <= end && arr[start] <= pivot)
+    start++;
+
+Moves start until it finds an element greater than pivot.
+while(start <= end && arr[end] > pivot)
+    end--;
+
+*/
 // Call using : 
 quick_sort(arr, 0, n - 1);
