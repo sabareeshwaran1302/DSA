@@ -29,9 +29,7 @@ void countingSort(int n)
 
     for(int i = n-1; i >= 0; i--)
     {
-        int x = arr[i].first;
-        output[count[x]-1] = arr[i];
-        count[x]--;
+        output[--count[arr[i].first]] = arr[i];
     }
 
     for(int i = 0; i < n; i++)
